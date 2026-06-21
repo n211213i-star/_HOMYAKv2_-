@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOMYAKv2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #0a0a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #fff;
+            padding: 12px;
+        }
+        .game {
+            background: #14142a;
+            padding: 20px;
+            border-radius: 28px;
+            box-shadow: 0 0 60px #6c4aff44;
+            text-align: center;
+            width: 440px;
+            max-width: 100%;
+            border: 1px solid #2a2a5a;
+            position: relative;
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #6c4aff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-size: 12px;
+            color: #8866aa;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px;
+            margin: 12px 0;
+            font-size: 14px;
+            background: #1e1e3a;
+            padding: 10px 14px;
+            border-radius: 60px;
+        }
+        .stats span {
+            color: #b06cff;
+            font-weight: 700;
+        }
+        .click-btn {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 30% 30%, #b06cff, #4a2a8a);
+            font-size: 50px;
+            cursor: pointer;
+            transition: 0.12s;
+            box-shadow: 0 0 40px #6c4aff66;
+            color: #fff;
+            position: relative;
+        }
+        .click-btn:active {
+            transform: scale(0.88);
+        }
+        .click-btn.cooldown {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .spark {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 9999;
+            animation: sparkAnim 0.7s ease-out forwards;
+        }
+        @keyframes sparkAnim {
+            0% { opacity: 1; transform: scale(0.5) translate(0, 0); }
+            100% { opacity: 0; transform: scale(1.5) translate(var(--tx), var(--ty)); }
+        }
+
+        .shop-container {
+            margin-top: 14px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .shop-container.open {
+            display: flex;
+        }
+        .shop-item {
+            background: #1a1a36;
+            padding: 8px 12px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #2a2a5a;
+            font-size: 14px;
+        }
+        .shop-item button {
+            background: #6c4aff;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .shop-item button:hover {
+            background: #8a6aff;
+        }
+        .shop-item button:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .shop-toggle-btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 14px 0;
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6c4aff, #4a2a8a);
+            border: none;
+            border-radius: 40px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 2px;
+            box-shadow: 0 0 30px #6c4aff44;
+        }
+        .shop-toggle-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 50px #6c4aff88;
+        }
+        .shop-toggle-btn:active {
+            transform: scale(0.96);
+        }
+        .token-shop-title {
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #6c4aff;
+        }
+        .prestige-block {
+            margin-top: 14px;
+            padding: 12px;
+            background: #1a1a36;
+            border-radius: 18px;
+            border: 1px solid #2a2a5a;
+        }
+        .prestige-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #feca57;
+        }
+        .prestige-progress {
+            margin: 6px 0;
+            height: 8px;
+            background: #2a2a4a;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .prestige-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #feca57, #ff6b6b);
+            border-radius: 20px;
+            transition: width 0.25s;
+        }
+        .prestige-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #b0a0d0;
+        }
+        .prestige-btn {
+            background: #feca57;
+            border: none;
+            color: #1a1a2a;
+            font-weight: 800;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .prestige-btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .prestige-btn:hover:not(:disabled) {
+            background: #ffd966;
+        }
+        .prestige-reward {
+            font-size: 13px;
+            color: #b06cff;
+            margin-top: 4px;
+        }
+        .reset {
+            margin-top: 12px;
+            background: none;
+            border: 1px solid #5a3a7a;
+            color: #8866aa;
+            padding: 4px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .reset:hover {
+            background: #2a1a4a;
+            border-color: #b06cff;
+        }
+        .admin-panel {
+            margin-top: 12px;
+            padding: 12px;
+            background: #1a1a36;
+            border-radius: 18px;
+            border: 1px solid #6c4aff66;
+        }
+        .admin-panel button {
+            background: #6c4aff;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 4px;
+        }
+        .admin-panel button:hover {
+            background: #8a6aff;
+        }
+        .admin-toggle {
+            background: #feca57 !important;
+            color: #1a1a2a !important;
+        }
+        .admin-toggle:hover {
+            background: #ffd966 !important;
+        }
+        .hidden {
+            display: none !important;
+        }        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 30, 0.92);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            animation: fadeIn 0.4s ease;
+        }
+        .auth-box {
+            background: #1a1a3a;
+            padding: 30px 40px;
+            border-radius: 30px;
+            border: 2px solid #6c4aff;
+            box-shadow: 0 0 80px #6c4aff55;
+            text-align: center;
+            width: 340px;
+            max-width: 90%;
+        }
+        .auth-box h2 {
+            font-size: 28px;
+            color: #feca57;
+            margin-bottom: 6px;
+        }
+        .auth-box p {
+            font-size: 14px;
+            color: #b0a0d0;
+            margin-bottom: 16px;
+        }
+        .auth-box input {
+            width: 100%;
+            padding: 10px 14px;
+            margin: 6px 0;
+            background: #0a0a1a;
+            border: 1px solid #2a2a5a;
+            border-radius: 30px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        .auth-box input:focus {
+            border-color: #6c4aff;
+        }
+        .auth-box .auth-btn {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            background: #6c4aff;
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .auth-box .auth-btn:hover {
+            background: #8a6aff;
+            transform: scale(1.02);
+        }
+        .auth-box .auth-btn.secondary {
+            background: transparent;
+            border: 1px solid #6c4aff;
+        }
+        .auth-box .auth-btn.secondary:hover {
+            background: #2a1a4a;
+        }
+        .auth-box .auth-error {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-top: 6px;
+            min-height: 20px;
+        }
+        .auth-box .auth-switch {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #8866aa;
+            cursor: pointer;
+        }
+        .auth-box .auth-switch span {
+            color: #b06cff;
+            font-weight: 700;
+        }
+        .auth-box .auth-switch span:hover {
+            text-decoration: underline;
+        }
+        .logout-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            background: #2a2a4a;
+            border: 1px solid #ff6b6b66;
+            color: #ff6b6b;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            cursor: pointer;
+            z-index: 999;
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: #3a1a1a;
+            border-color: #ff6b6b;
+        }
+
+        .creator-toggle {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            background: #2a2a4a;
+            border: 1px solid #6c4aff66;
+            color: #fff;
+            font-size: 22px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 999;
+        }
+        .creator-toggle:hover {
+            background: #3a3a5a;
+        }
+        .creator-panel {
+            position: fixed;
+            top: 70px;
+            left: 12px;
+            background: #14142a;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #6c4aff66;
+            box-shadow: 0 0 60px #6c4aff44;
+            z-index: 1000;
+            width: 260px;
+            text-align: center;
+        }
+        .creator-panel input {
+            background: #0a0a1a;
+            border: 1px solid #2a2a5a;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 30px;
+            width: 140px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .creator-panel button {
+            background: #6c4aff;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 4px;
+            width: 100%;
+        }
+        .creator-panel button:hover {
+            background: #8a6aff;
+        }
+        .creator-panel .danger {
+            background: #ff6b6b;
+        }
+        .creator-panel .danger:hover {
+            background: #ff5252;
+        }
+        .creator-panel .success {
+            background: #51cf66;
+        }
+        .creator-panel .success:hover {
+            background: #69db7c;
+        }
+        .creator-panel .close-btn {
+            background: #ff6b6b;
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 16px;
+            padding: 0;
+            line-height: 28px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+        }
+        .creator-panel .close-btn:hover {
+            background: #ff5252;
+        }
+        .creator-panel .title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #feca57;
+            margin-bottom: 12px;
+        }
+        .creator-panel .multiplier-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .creator-panel .multiplier-buttons button {
+            font-size: 13px;
+            padding: 4px 8px;
+            background: #4a2a7a;
+        }
+        .creator-panel .multiplier-buttons button:hover {
+            background: #6a3aaa;
+        }
+
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a3a;
+            border: 2px solid #feca57;
+            padding: 12px 24px;
+            border-radius: 40px;
+            color: #feca57;
+            font-weight: 700;
+            font-size: 18px;
+            z-index: 9999;
+            box-shadow: 0 0 40px #feca5744;
+            animation: popIn 0.4s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1); }
+        }
+        .roulette-btn {
+            margin-top: 10px;
+            background: #ff6b6b;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .roulette-btn:hover {
+            background: #ff5252;
+        }
+        .roulette-btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .statistics {
+            margin-top: 14px;
+            padding: 12px;
+            background: #1a1a36;
+            border-radius: 18px;
+            border: 1px solid #2a2a5a;
+            text-align: left;
+            font-size: 13px;
+            color: #b0a0d0;
+        }
+        .statistics .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #2a2a4a;
+        }
+        .statistics .stat-item:last-child {
+            border-bottom: none;
+        }
+        .statistics .stat-value {
+            color: #feca57;
+            font-weight: 700;
+        }
+        .statistics-title {
+            text-align: center;
+            font-weight: 700;
+            color: #feca57;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .diamond-popup {
+            position: fixed;
+            font-size: 28px;
+            font-weight: 900;
+            color: #00f5ff;
+            text-shadow: 0 0 20px #00f5ff, 0 0 40px #6c4aff;
+            pointer-events: none;
+            z-index: 9998;
+            animation: diamondFloat 1.2s ease-out forwards;
+        }
+        @keyframes diamondFloat {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-120px) scale(1.5); }
+        }
+
+        .boost-active {
+            color: #feca57;
+            font-weight: 700;
+            animation: pulse 1s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 30, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            animation: fadeIn 0.5s ease;
+        }
+        .welcome-box {
+            background: #1a1a3a;
+            padding: 40px 50px;
+            border-radius: 30px;
+            border: 2px solid #6c4aff;
+            box-shadow: 0 0 80px #6c4aff55;
+            text-align: center;
+            animation: popIn 0.6s ease;
+        }
+        .welcome-box h2 {
+            font-size: 36px;
+            color: #feca57;
+            margin-bottom: 10px;
+        }
+        .welcome-box p {
+            font-size: 18px;
+            color: #b0a0d0;
+        }
+        .welcome-box .close-welcome {
+            margin-top: 20px;
+            padding: 10px 40px;
+            background: #6c4aff;
+            border: none;
+            border-radius: 40px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .welcome-box .close-welcome:hover {
+            background: #8a6aff;
+            transform: scale(1.05);
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body><!-- АВТОРИЗАЦИЯ -->
+<div class="auth-overlay" id="authOverlay">
+    <div class="auth-box" id="authBox">
+        <h2 id="authTitle">🐹 ВХОД</h2>
+        <p id="authSub">Войдите в свой аккаунт</p>
+        <div id="authFields">
+            <input type="text" id="authUsername" placeholder="Никнейм">
+            <input type="password" id="authPassword" placeholder="Пароль">
+        </div>
+        <div class="auth-error" id="authError"></div>
+        <button class="auth-btn" id="authActionBtn">Войти</button>
+        <button class="auth-btn secondary" id="authSwitchBtn">Создать аккаунт</button>
+    </div>
+</div>
+
+<!-- КНОПКА ВЫХОДА -->
+<button class="logout-btn hidden" id="logoutBtn">🚪 Выйти</button>
+
+<!-- ПАНЕЛЬ СОЗДАТЕЛЯ -->
+<button class="creator-toggle" id="creatorToggle">⚙️</button>
+<div class="creator-panel hidden" id="creatorPanel">
+    <button class="close-btn" id="creatorClose">✕</button>
+    <div class="title">🔐 ПАНЕЛЬ СОЗДАТЕЛЯ</div>
+    <input type="text" id="creatorCode" placeholder="Введите код">
+    <button id="creatorUnlock">🔓 Разблокировать</button>
+    <hr style="border-color:#2a2a5a; margin: 10px 0;">
+    <button id="creatorInfiniteTokens" class="success" disabled>🪙 Бесконечные токены</button>
+    <button id="creatorInfiniteTaps" class="success" disabled>⚡ Бесконечные тапы</button>
+    <button id="creatorWinGame" class="danger" disabled>🏆 Пройти игру</button>
+    <button id="creatorDiamonds100" class="success" disabled>💎 +100 алмазов</button>
+    <button id="creatorDiamonds500" class="success" disabled>💎 +500 алмазов</button>
+    <div class="multiplier-buttons">
+        <button id="multiplier2x" disabled>2x клик</button>
+        <button id="multiplier5x" disabled>5x клик</button>
+        <button id="multiplier10x" disabled>10x клик</button>
+        <button id="multiplier50x" disabled>50x клик</button>
+    </div>
+</div>
+
+<!-- ИГРА -->
+<div class="game" id="app">
+    <h1>🐹 HOMYAKv2</h1>
+    <div class="subtitle">— кликай, прокачивай, побеждай —</div>
+    <div class="stats">
+        <div>💰 <span id="coins">0</span></div>
+        <div>⚡ <span id="perClick">1</span></div>
+        <div>👑 <span id="prestigeCount">0</span></div>
+        <div>🪙 <span id="tokens">0</span></div>
+        <div>💎 <span id="diamonds">0</span></div>
+    </div>
+
+    <button class="click-btn" id="clickBtn">🐹</button>
+
+    <div class="shop-container" id="shopContainer">
+        <div class="shop-item"><span>📈 +1 за клик</span><button id="shopClick">Купить (25)</button></div>
+        <div class="shop-item"><span>🔄 +1 авто-клик/сек</span><button id="shopAuto">Купить (50)</button></div>
+        <div class="shop-item"><span>🐹 Золотой хомяк (+50% дохода)</span><button id="goldenHamster" data-cost="200">200 🪙</button></div>
+        <div class="shop-item"><span>🎲 Рандомный эффект</span><button id="shopRandomBoost">5000 🪙</button></div>
+        <div class="token-shop-title">🪙 МАГАЗИН ТОКЕНОВ</div>
+        <div class="shop-item"><span>⚡ 2X тап</span><button id="tokenDouble" data-cost="50">50 🪙</button></div>
+        <div class="shop-item"><span>⏩ Пропустить перерождение</span><button id="tokenSkip" data-cost="200">200 🪙</button></div>
+        <div class="shop-item"><span>🛠️ Админ-панель</span><button id="tokenAdmin" data-cost="500">500 🪙</button></div>
+        <div class="token-shop-title">💎 МАГАЗИН АЛМАЗОВ</div>
+        <div class="shop-item"><span>🍀 Удача на рулетку 2x</span><button id="diamondLucky" data-cost="10">10 💎</button></div>
+        <div class="shop-item"><span>🪙 100 токенов</span><button id="diamondTokens100" data-cost="15">15 💎</button></div>
+        <div class="shop-item"><span>🪙 350 токенов</span><button id="diamondTokens350" data-cost="30">30 💎</button></div>
+        <div class="shop-item"><span>🏆 Пройти игру</span><button id="diamondWinGame" data-cost="100">100 💎</button></div>
+    </div>
+
+    <button class="shop-toggle-btn" id="shopToggleBtn">🎭 МАГАЗИН</button>    <div class="admin-panel hidden" id="adminPanel">
+        <button class="admin-toggle" id="adminToggle">📂 Открыть админ-панель</button>
+        <div id="adminContent" class="hidden" style="margin-top:10px;">
+            <button id="adminTokensBtn">🪙 +50 токенов</button>
+            <button id="adminTapsBtn">⚡ +500 тапов/сек</button>
+        </div>
+    </div>
+
+    <div style="margin-top:12px;">
+        <button class="roulette-btn" id="rouletteBtn">🎰 Крутить рулетку (100 монет)</button>
+        <div id="rouletteResult" style="margin-top:6px; font-size:14px; color:#b06cff;"></div>
+    </div>
+
+    <div class="prestige-block">
+        <div class="prestige-title">🌀 ПЕРЕРОЖДЕНИЕ</div>
+        <div class="prestige-info">
+            <span>👆 Натапано: <span id="totalClicks">0</span></span>
+            <span>🎯 До след.: <span id="clicksToNext">1000</span></span>
+        </div>
+        <div class="prestige-progress"><div class="prestige-fill" id="prestigeFill"></div></div>
+        <button class="prestige-btn" id="prestigeBtn">🔄 Переродиться</button>
+        <div class="prestige-reward" id="prestigeReward">⭐ Награда: +1 клик за тап</div>
+    </div>
+
+    <div class="statistics" id="statisticsBlock">
+        <div class="statistics-title">📊 СТАТИСТИКА</div>
+        <div class="stat-item"><span>⏱ Время в игре</span><span class="stat-value" id="statTime">0с</span></div>
+        <div class="stat-item"><span>👆 Кликов в секунду (макс)</span><span class="stat-value" id="statCPS">0</span></div>
+        <div class="stat-item"><span>💰 Всего заработано монет</span><span class="stat-value" id="statTotalCoins">0</span></div>
+        <div class="stat-item"><span>🔄 Перерождений</span><span class="stat-value" id="statPrestige">0</span></div>
+        <div class="stat-item"><span>🏆 Достижений получено</span><span class="stat-value" id="statAchievements">0</span></div>
+        <div class="stat-item" id="boostStat"><span>⚡ Активный бонус</span><span class="stat-value" id="statBoost">—</span></div>
+    </div>
+
+    <button class="reset" id="resetBtn">⟳ Сброс</button>
+</div><script>
+    // ============================================================
+    //  СИСТЕМА АККАУНТОВ (localStorage)
+    // ============================================================
+    const ACCOUNTS_KEY = 'homyak_accounts';
+    const CURRENT_USER_KEY = 'homyak_current_user';
+
+    function getAccounts() {
+        try {
+            return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {};
+        } catch { return {}; }
+    }
+
+    function saveAccounts(accounts) {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function getCurrentUser() {
+        try {
+            return JSON.parse(localStorage.getItem(CURRENT_USER_KEY)) || null;
+        } catch { return null; }
+    }
+
+    function setCurrentUser(username, data) {
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify({ username, data }));
+    }
+
+    function clearCurrentUser() {
+        localStorage.removeItem(CURRENT_USER_KEY);
+    }
+
+    // ============================================================
+    //  СОСТОЯНИЕ ИГРЫ (с ценами магазина)
+    // ============================================================
+    const state = {
+        coins: 0,
+        perClick: 1,
+        autoClicks: 0,
+        autoInterval: null,
+        canClick: true,
+
+        tokens: 0,
+        tokenInterval: null,
+
+        diamonds: 0,
+        luckyRoulette: false,
+
+        prestigeLevel: 0,
+        totalClicks: 0,
+        clicksThisLife: 0,
+        thresholds: [1000, 5000, 15000, 20000, 50000],
+        rewards: [
+            { desc: '⭐ +1 клик за тап', bonus: 1 },
+            { desc: '— нет бонуса', bonus: 0 },
+            { desc: '— нет бонуса', bonus: 0 },
+            { desc: '— нет бонуса', bonus: 0 },
+            { desc: '🏆 ПОБЕДА!', bonus: 0 }
+        ],
+        gameEnded: false,
+
+        doubleTap: false,
+        goldenHamster: false,
+        adminUnlocked: false,
+        adminOpen: false,
+        creatorUnlocked: false,
+
+        shopOpen: false,
+
+        achievements: [],
+        cps: 0,
+        cpsCounter: 0,
+        maxCPS: 0,
+        totalCoinsEarned: 0,
+        startTime: Date.now(),
+
+        // Бусты
+        boostActive: false,
+        boostMultiplier: 1,
+        boostEndTime: 0,
+        boostDisplay: '',
+
+        // Цены магазина (сохраняются в аккаунте)
+        shopClickCost: 25,
+        shopAutoCost: 50,
+    };
+
+    // ============================================================
+    //  ЗАГРУЗКА / СОХРАНЕНИЕ ПРОГРЕССА (с ценами)
+    // ============================================================
+    function saveProgress() {
+        const user = getCurrentUser();
+        if (!user) return;
+        const accounts = getAccounts();
+        if (!accounts[user.username]) return;
+        accounts[user.username].data = {
+            coins: state.coins,
+            perClick: state.perClick,
+            autoClicks: state.autoClicks,
+            tokens: state.tokens,
+            diamonds: state.diamonds,
+            luckyRoulette: state.luckyRoulette,
+            prestigeLevel: state.prestigeLevel,
+            totalClicks: state.totalClicks,
+            clicksThisLife: state.clicksThisLife,
+            gameEnded: state.gameEnded,
+            doubleTap: state.doubleTap,
+            goldenHamster: state.goldenHamster,
+            adminUnlocked: state.adminUnlocked,
+            achievements: state.achievements,
+            maxCPS: state.maxCPS,
+            totalCoinsEarned: state.totalCoinsEarned,
+            startTime: state.startTime,
+            boostActive: state.boostActive,
+            boostMultiplier: state.boostMultiplier,
+            boostEndTime: state.boostEndTime,
+            boostDisplay: state.boostDisplay,
+            shopClickCost: state.shopClickCost,
+            shopAutoCost: state.shopAutoCost,
+        };
+        saveAccounts(accounts);
+    }
+
+    function loadProgress(username) {
+        const accounts = getAccounts();
+        if (!accounts[username]) return false;
+        const data = accounts[username].data || {};
+        state.coins = data.coins || 0;
+        state.perClick = data.perClick || 1;
+        state.autoClicks = data.autoClicks || 0;
+        state.tokens = data.tokens || 0;
+        state.diamonds = data.diamonds || 0;
+        state.luckyRoulette = data.luckyRoulette || false;
+        state.prestigeLevel = data.prestigeLevel || 0;
+        state.totalClicks = data.totalClicks || 0;
+        state.clicksThisLife = data.clicksThisLife || 0;
+        state.gameEnded = data.gameEnded || false;
+        state.doubleTap = data.doubleTap || false;
+        state.goldenHamster = data.goldenHamster || false;
+        state.adminUnlocked = data.adminUnlocked || false;
+        state.achievements = data.achievements || [];
+        state.maxCPS = data.maxCPS || 0;
+        state.totalCoinsEarned = data.totalCoinsEarned || 0;
+        state.startTime = data.startTime || Date.now();
+        state.boostActive = data.boostActive || false;
+        state.boostMultiplier = data.boostMultiplier || 1;
+        state.boostEndTime = data.boostEndTime || 0;
+        state.boostDisplay = data.boostDisplay || '';
+        state.shopClickCost = data.shopClickCost || 25;
+        state.shopAutoCost = data.shopAutoCost || 50;
+        return true;
+    }
+
+    // ============================================================
+    //  DOM
+    // ============================================================
+    const $ = id => document.getElementById(id);
+    const coinsEl = $('coins');
+    const perClickEl = $('perClick');
+    const prestigeCountEl = $('prestigeCount');
+    const tokensEl = $('tokens');
+    const diamondsEl = $('diamonds');
+    const totalClicksEl = $('totalClicks');
+    const clicksToNextEl = $('clicksToNext');
+    const prestigeFill = $('prestigeFill');
+    const prestigeBtn = $('prestigeBtn');
+    const prestigeReward = $('prestigeReward');
+    const clickBtn = $('clickBtn');
+    const resetBtn = $('resetBtn');
+    const shopContainer = $('shopContainer');
+    const shopToggleBtn = $('shopToggleBtn');
+    const adminPanel = $('adminPanel');
+    const adminToggle = $('adminToggle');
+    const adminContent = $('adminContent');
+    const adminTokensBtn = $('adminTokensBtn');
+    const adminTapsBtn = $('adminTapsBtn');
+    const creatorToggle = $('creatorToggle');
+    const creatorPanel = $('creatorPanel');
+    const creatorClose = $('creatorClose');
+    const creatorCode = $('creatorCode');
+    const creatorUnlock = $('creatorUnlock');
+    const creatorInfiniteTokens = $('creatorInfiniteTokens');
+    const creatorInfiniteTaps = $('creatorInfiniteTaps');
+    const creatorWinGame = $('creatorWinGame');
+    const creatorDiamonds100 = $('creatorDiamonds100');
+    const creatorDiamonds500 = $('creatorDiamonds500');
+    const multiplier2x = $('multiplier2x');
+    const multiplier5x = $('multiplier5x');
+    const multiplier10x = $('multiplier10x');
+    const multiplier50x = $('multiplier50x');
+    const rouletteBtn = $('rouletteBtn');
+    const rouletteResult = $('rouletteResult');
+    const statTime = $('statTime');
+    const statCPS = $('statCPS');
+    const statTotalCoins = $('statTotalCoins');
+    const statPrestige = $('statPrestige');
+    const statAchievements = $('statAchievements');
+    const statBoost = $('statBoost');
+    const diamondLucky = $('diamondLucky');
+    const diamondTokens100 = $('diamondTokens100');
+    const diamondTokens350 = $('diamondTokens350');
+    const diamondWinGame = $('diamondWinGame');
+    const shopRandomBoost = $('shopRandomBoost');
+    const shopClickBtn = $('shopClick');
+    const shopAutoBtn = $('shopAuto');
+
+    // АККАУНТ
+    const authOverlay = $('authOverlay');
+    const authTitle = $('authTitle');
+    const authSub = $('authSub');
+    const authUsername = $('authUsername');
+    const authPassword = $('authPassword');
+    const authError = $('authError');
+    const authActionBtn = $('authActionBtn');
+    const authSwitchBtn = $('authSwitchBtn');
+    const logoutBtn = $('logoutBtn');
+
+    let isLoginMode = true;// ============================================================
+//  АВТОРИЗАЦИЯ
+// ============================================================
+function showAuth(mode = 'login') {
+    authOverlay.style.display = 'flex';
+    isLoginMode = mode === 'login';
+    if (isLoginMode) {
+        authTitle.textContent = '🐹 ВХОД';
+        authSub.textContent = 'Войдите в свой аккаунт';
+        authActionBtn.textContent = 'Войти';
+        authSwitchBtn.textContent = 'Создать аккаунт';
+    } else {
+        authTitle.textContent = '🐹 РЕГИСТРАЦИЯ';
+        authSub.textContent = 'Создайте новый аккаунт';
+        authActionBtn.textContent = 'Зарегистрироваться';
+        authSwitchBtn.textContent = 'Уже есть аккаунт? Войти';
+    }
+    authError.textContent = '';
+    authUsername.value = '';
+    authPassword.value = '';
+}
+
+function handleAuth() {
+    const username = authUsername.value.trim();
+    const password = authPassword.value.trim();
+    if (!username || !password) {
+        authError.textContent = 'Заполните все поля!';
+        return;
+    }
+    const accounts = getAccounts();
+    if (isLoginMode) {
+        if (!accounts[username] || accounts[username].password !== password) {
+            authError.textContent = 'Неверный логин или пароль!';
+            return;
+        }
+        authError.textContent = '';
+        setCurrentUser(username, accounts[username].data || {});
+        loadProgress(username);
+        authOverlay.style.display = 'none';
+        logoutBtn.classList.remove('hidden');
+        startGame();
+    } else {
+        if (accounts[username]) {
+            authError.textContent = 'Аккаунт уже существует!';
+            return;
+        }
+        accounts[username] = { password, data: {} };
+        saveAccounts(accounts);
+        setCurrentUser(username, {});
+        loadProgress(username);
+        authOverlay.style.display = 'none';
+        logoutBtn.classList.remove('hidden');
+        startGame();
+    }
+}
+
+function logout() {
+    if (!confirm('Выйти из аккаунта?')) return;
+    clearCurrentUser();
+    logoutBtn.classList.add('hidden');
+    showAuth('login');
+    if (state.autoInterval) { clearInterval(state.autoInterval);
+        state.autoInterval = null; }
+    if (state.tokenInterval) { clearInterval(state.tokenInterval);
+        state.tokenInterval = null; }
+}
+
+authActionBtn.addEventListener('click', handleAuth);
+authSwitchBtn.addEventListener('click', () => {
+    showAuth(isLoginMode ? 'register' : 'login');
+});
+authUsername.addEventListener('keydown', (e) => { if (e.key === 'Enter') authPassword.focus(); });
+authPassword.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuth(); });
+logoutBtn.addEventListener('click', logout);
+
+// Проверяем текущего пользователя
+const current = getCurrentUser();
+if (current && current.username) {
+    const accounts = getAccounts();
+    if (accounts[current.username]) {
+        loadProgress(current.username);
+        authOverlay.style.display = 'none';
+        logoutBtn.classList.remove('hidden');
+        startGame();
+    } else {
+        clearCurrentUser();
+        showAuth('login');
+    }
+} else {
+    showAuth('login');
+}
+
+// ============================================================
+//  ЗВУК КЛИКА
+// ============================================================
+function playClickSound() {
+    try {
+        const ctx = new(window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 800 + Math.random() * 400;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.1);
+    } catch (_) {}
+}
+
+// ============================================================
+//  ВИЗУАЛЬНЫЕ ЭФФЕКТЫ (ИСКРЫ)
+// ============================================================
+function createSparks(x, y) {
+    for (let i = 0; i < 12; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark';
+        const size = 4 + Math.random() * 8;
+        const angle = Math.random() * 2 * Math.PI;
+        const dist = 40 + Math.random() * 80;
+        spark.style.width = size + 'px';
+        spark.style.height = size + 'px';
+        spark.style.background = `hsl(${280 + Math.random() * 40}, 100%, ${60 + Math.random() * 30}%)`;
+        spark.style.left = x + 'px';
+        spark.style.top = y + 'px';
+        spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 700);
+    }
+}
+
+// ============================================================
+//  ВЫПАДЕНИЕ АЛМАЗА
+// ============================================================
+function showDiamondPopup(x, y) {
+    const el = document.createElement('div');
+    el.className = 'diamond-popup';
+    el.textContent = '💎 +1';
+    el.style.left = (x - 20) + 'px';
+    el.style.top = (y - 20) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+}
+
+// ============================================================
+//  АЧИВКИ
+// ============================================================
+function unlockAchievement(title, desc) {
+    if (state.achievements.includes(title)) return;
+    state.achievements.push(title);
+    const popup = document.createElement('div');
+    popup.className = 'achievement-popup';
+    popup.innerHTML = `🏆 <span>${title}</span> — ${desc}`;
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 3000);
+    saveProgress();
+}
+
+function checkAchievements() {
+    if (state.totalClicks >= 1) unlockAchievement('Первый клик', 'Начать с малого');
+    if (state.totalClicks >= 100) unlockAchievement('Сотня', '100 кликов');
+    if (state.totalClicks >= 1000) unlockAchievement('Тысячник', '1000 кликов');
+    if (state.totalClicks >= 10000) unlockAchievement('Десять тысяч', '10000 кликов');
+    if (state.totalCoinsEarned >= 10000) unlockAchievement('Богач', '10000 монет');
+    if (state.totalCoinsEarned >= 100000) unlockAchievement('Миллионер', '100000 монет');
+    if (state.prestigeLevel >= 1) unlockAchievement('Перерожденец', '1 перерождение');
+    if (state.prestigeLevel >= 5) unlockAchievement('Мастер перерождений', '5 перерождений');
+    if (state.doubleTap) unlockAchievement('2X сила', 'Куплен 2X тап');
+    if (state.goldenHamster) unlockAchievement('Золотой хомяк', 'Куплен золотой хомяк');
+    if (state.diamonds >= 10) unlockAchievement('Алмазная лихорадка', '10 алмазов');
+    if (state.diamonds >= 100) unlockAchievement('Бриллиантовый', '100 алмазов');
+}
+
+// ============================================================
+//  РУЛЕТКА
+// ============================================================
+function spinRoulette() {
+    const bet = 100;
+    if (state.coins < bet) {
+        rouletteResult.textContent = '❌ Недостаточно монет!';
+        return;
+    }
+    state.coins -= bet;
+    let multipliers = [0, 0.5, 1, 2, 5, 10];
+    let weights = [10, 30, 30, 15, 10, 5];
+    if (state.luckyRoulette) {
+        weights = [10, 30, 30, 30, 20, 10];
+    }
+    let total = weights.reduce((a, b) => a + b, 0);
+    let rand = Math.random() * total;
+    let multiplier = multipliers[0];
+    for (let i = 0; i < weights.length; i++) {
+        rand -= weights[i];
+        if (rand <= 0) { multiplier = multipliers[i]; break; }
+    }
+    const win = Math.floor(bet * multiplier);
+    state.coins += win;
+    state.totalCoinsEarned += win;
+    const emoji = multiplier >= 2 ? '🎉' : multiplier === 0 ? '💀' : '😐';
+    rouletteResult.textContent = `${emoji} Выпал x${multiplier}! Вы выиграли ${win} монет.`;
+    if (state.luckyRoulette && multiplier >= 2) {
+        rouletteResult.textContent += ' 🍀 Удача 2x сработала!';
+    }
+    saveProgress();
+    updateUI();
+}
+rouletteBtn.addEventListener('click', spinRoulette);        // ============================================================
+        //  ПОЛУЧЕНИЕ СИЛЫ КЛИКА (с учётом буста)
+        // ============================================================
+        function getDisplayPerClick() {
+            let base = state.perClick;
+            if (state.doubleTap) base *= 2;
+            if (state.goldenHamster) base *= 1.5;
+            if (state.boostActive && state.boostEndTime > Date.now()) {
+                base *= state.boostMultiplier;
+            } else if (state.boostActive) {
+                state.boostActive = false;
+                state.boostMultiplier = 1;
+                state.boostDisplay = '';
+            }
+            return Math.floor(base);
+        }
+
+        // ============================================================
+        //  ОБНОВЛЕНИЕ UI (с использованием цен из state)
+        // ============================================================
+        function updateUI() {
+            coinsEl.textContent = Math.floor(state.coins);
+            prestigeCountEl.textContent = state.prestigeLevel;
+            tokensEl.textContent = Math.floor(state.tokens);
+            diamondsEl.textContent = Math.floor(state.diamonds);
+            totalClicksEl.textContent = state.totalClicks;
+
+            const displayPower = getDisplayPerClick();
+            let suffix = '';
+            if (state.doubleTap) suffix += ' ✨X2';
+            if (state.goldenHamster) suffix += ' 🐹+50%';
+            if (state.boostActive && state.boostEndTime > Date.now()) {
+                suffix += ` 🔥x${state.boostMultiplier}`;
+                statBoost.innerHTML = `<span class="boost-active">${state.boostDisplay}</span>`;
+            } else {
+                statBoost.textContent = '—';
+            }
+            perClickEl.textContent = displayPower + suffix;
+
+            const next = getNextThreshold();
+            if (next !== null) {
+                const needed = Math.max(0, next - state.clicksThisLife);
+                clicksToNextEl.textContent = needed;
+                const progress = Math.min(1, state.clicksThisLife / next);
+                prestigeFill.style.width = (progress * 100) + '%';
+            } else {
+                clicksToNextEl.textContent = '🏆';
+                prestigeFill.style.width = '100%';
+            }
+
+            const canPrestige = canPrestigeNow();
+            prestigeBtn.disabled = !canPrestige || state.gameEnded;
+            const reward = state.rewards[state.prestigeLevel] || state.rewards[0];
+            prestigeReward.textContent = '⭐ ' + reward.desc;
+            prestigeBtn.textContent = state.gameEnded ? '🏆 ПОБЕДА!' : '🔄 Переродиться';
+
+            // Обновляем цены в кнопках магазина из state
+            shopClickBtn.dataset.cost = state.shopClickCost;
+            shopClickBtn.textContent = 'Купить (' + state.shopClickCost + ')';
+            shopAutoBtn.dataset.cost = state.shopAutoCost;
+            shopAutoBtn.textContent = 'Купить (' + state.shopAutoCost + ')';
+
+            // Обычный магазин
+            shopClickBtn.disabled = state.coins < state.shopClickCost || state.gameEnded;
+            shopAutoBtn.disabled = state.coins < state.shopAutoCost || state.gameEnded;
+            $('goldenHamster').disabled = state.tokens < 200 || state.goldenHamster || state.gameEnded;
+            shopRandomBoost.disabled = state.coins < 5000 || state.gameEnded;
+            $('tokenDouble').disabled = state.tokens < 50 || state.doubleTap || state.gameEnded;
+            $('tokenSkip').disabled = state.tokens < 200 || state.gameEnded || state.prestigeLevel >= state.thresholds.length;
+            $('tokenAdmin').disabled = state.tokens < 500 || state.adminUnlocked || state.gameEnded;
+
+            diamondLucky.disabled = state.diamonds < 10 || state.luckyRoulette || state.gameEnded;
+            diamondTokens100.disabled = state.diamonds < 15 || state.gameEnded;
+            diamondTokens350.disabled = state.diamonds < 30 || state.gameEnded;
+            diamondWinGame.disabled = state.diamonds < 100 || state.gameEnded || state.prestigeLevel >= state.thresholds.length;
+
+            if (state.adminUnlocked) adminPanel.classList.remove('hidden');
+            else adminPanel.classList.add('hidden');
+
+            creatorInfiniteTokens.disabled = !state.creatorUnlocked || state.gameEnded;
+            creatorInfiniteTaps.disabled = !state.creatorUnlocked || state.gameEnded;
+            creatorWinGame.disabled = !state.creatorUnlocked || state.gameEnded;
+            creatorDiamonds100.disabled = !state.creatorUnlocked || state.gameEnded;
+            creatorDiamonds500.disabled = !state.creatorUnlocked || state.gameEnded;
+            multiplier2x.disabled = !state.creatorUnlocked || state.gameEnded;
+            multiplier5x.disabled = !state.creatorUnlocked || state.gameEnded;
+            multiplier10x.disabled = !state.creatorUnlocked || state.gameEnded;
+            multiplier50x.disabled = !state.creatorUnlocked || state.gameEnded;
+
+            const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            statTime.textContent = mins > 0 ? `${mins}м ${secs}с` : `${secs}с`;
+            statCPS.textContent = state.maxCPS;
+            statTotalCoins.textContent = Math.floor(state.totalCoinsEarned);
+            statPrestige.textContent = state.prestigeLevel;
+            statAchievements.textContent = state.achievements.length;
+
+            checkAchievements();
+            saveProgress();
+        }
+
+        // ============================================================
+        //  ТОКЕНЫ
+        // ============================================================
+        function startTokens() {
+            if (state.tokenInterval) clearInterval(state.tokenInterval);
+            state.tokenInterval = setInterval(() => {
+                if (!state.gameEnded) {
+                    state.tokens += 2 / 60;
+                    updateUI();
+                }
+            }, 1000);
+        }
+
+        // ============================================================
+        //  ПЕРЕРОЖДЕНИЯ
+        // ============================================================
+        function getNextThreshold() {
+            const idx = state.prestigeLevel;
+            if (idx < state.thresholds.length) return state.thresholds[idx];
+            return null;
+        }
+
+        function canPrestigeNow() {
+            const next = getNextThreshold();
+            if (next === null) return false;
+            return state.clicksThisLife >= next;
+        }
+
+        function doPrestige() {
+            if (state.gameEnded) return;
+            if (!canPrestigeNow()) return;
+            const reward = state.rewards[state.prestigeLevel];
+            if (reward) state.perClick += reward.bonus;
+            state.prestigeLevel += 1;
+            state.clicksThisLife = 0;
+            state.coins = 0;
+            state.autoClicks = 0;
+            if (state.autoInterval) { clearInterval(state.autoInterval);
+                state.autoInterval = null; }
+            if (state.prestigeLevel >= state.thresholds.length) {
+                state.gameEnded = true;
+                alert('🎉 ПОЗДРАВЛЯЮ! Ты прошёл игру!');
+            }
+            saveProgress();
+            updateUI();
+        }
+
+        // ============================================================
+        //  КЛИК
+        // ============================================================
+        clickBtn.addEventListener('click', (e) => {
+            if (state.gameEnded) return;
+            if (!state.canClick) return;
+            state.canClick = false;
+            clickBtn.classList.add('cooldown');
+
+            const power = getDisplayPerClick();
+            state.coins += power;
+            state.totalCoinsEarned += power;
+            state.totalClicks += 1;
+            state.clicksThisLife += 1;
+
+            if (Math.random() < 0.02) {
+                state.diamonds += 1;
+                const rect = clickBtn.getBoundingClientRect();
+                showDiamondPopup(rect.left + rect.width / 2 - 20, rect.top - 10);
+            }
+
+            state.cpsCounter += 1;
+            playClickSound();
+            const rect = clickBtn.getBoundingClientRect();
+            createSparks(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            updateUI();
+
+            setTimeout(() => {
+                state.canClick = true;
+                clickBtn.classList.remove('cooldown');
+            }, 500);
+        });
+
+        setInterval(() => {
+            state.cps = state.cpsCounter;
+            if (state.cps > state.maxCPS) state.maxCPS = state.cps;
+            state.cpsCounter = 0;
+            updateUI();
+        }, 1000);
+
+        // ============================================================
+        //  МАГАЗИН (цены привязаны к state)
+        // ============================================================
+        shopClickBtn.addEventListener('click', function() {
+            if (state.gameEnded) return;
+            let cost = state.shopClickCost;
+            if (state.coins < cost) return;
+            state.coins -= cost;
+            state.perClick += 1;
+            state.shopClickCost = Math.floor(cost * 1.6);
+            saveProgress();
+            updateUI();
+        });
+
+        shopAutoBtn.addEventListener('click', function() {
+            if (state.gameEnded) return;
+            let cost = state.shopAutoCost;
+            if (state.coins < cost) return;
+            state.coins -= cost;
+            state.autoClicks += 1;
+            state.shopAutoCost = Math.floor(cost * 1.8);
+            updateAutoClick();
+            saveProgress();
+            updateUI();
+        });
+
+        function updateAutoClick() {
+            if (state.autoInterval) clearInterval(state.autoInterval);
+            if (state.autoClicks > 0 && !state.gameEnded) {
+                state.autoInterval = setInterval(() => {
+                    if (state.gameEnded) { clearInterval(state.autoInterval); return; }
+                    const power = state.autoClicks;
+                    state.coins += power;
+                    state.totalCoinsEarned += power;
+                    updateUI();
+                }, 1000);
+            }
+        }
+
+        // ============================================================
+        //  РАНДОМНЫЙ ЭФФЕКТ (за 5000 монет)
+        // ============================================================
+        shopRandomBoost.addEventListener('click', function() {
+            if (state.gameEnded) return;
+            if (state.coins < 5000) return;
+            state.coins -= 5000;
+
+            const rand = Math.random() * 100;
+            let boostMultiplier = 1;
+            let duration = 0;
+            let display = '';
+
+            if (rand < 45) {
+                boostMultiplier = 2;
+                duration = 5 * 60 * 1000;
+                display = '2x клик (5 мин)';
+            } else if (rand < 85) {
+                boostMultiplier = 2;
+                duration = 10 * 60 * 1000;
+                display = '2x клик (10 мин)';
+            } else if (rand < 95) {
+                boostMultiplier = 5;
+                duration = 2 * 60 * 1000;
+                display = '5x клик (2 мин)';
+            } else {
+                boostMultiplier = 5;
+                duration = 5 * 60 * 1000;
+                display = '5x клик (5 мин)';
+            }
+
+            state.boostActive = true;
+            state.boostMultiplier = boostMultiplier;
+            state.boostEndTime = Date.now() + duration;
+            state.boostDisplay = display;
+
+            alert(`🎲 Вам выпал: ${display}!`);
+            saveProgress();
+            updateUI();
+        });
+
+        // ============================================================
+        //  МАГАЗИН ТОКЕНОВ
+        // ============================================================
+        $('goldenHamster').addEventListener('click', function() {
+            if (state.gameEnded || state.goldenHamster) return;
+            if (state.tokens < 200) return;
+            state.tokens -= 200;
+            state.goldenHamster = true;
+            saveProgress();
+            updateUI();
+        });
+
+        $('tokenDouble').addEventListener('click', function() {
+            if (state.gameEnded || state.doubleTap) return;
+            if (state.tokens < 50) return;
+            state.tokens -= 50;
+            state.doubleTap = true;
+            saveProgress();
+            updateUI();
+        });
+
+        $('tokenSkip').addEventListener('click', function() {
+            if (state.gameEnded) return;
+            if (state.tokens < 200) return;
+            if (state.prestigeLevel >= state.thresholds.length) return;
+            state.tokens -= 200;
+            const next = getNextThreshold();
+            if (next !== null) {
+                state.clicksThisLife = next;
+            }
+            saveProgress();
+            updateUI();
+        });
+
+        $('tokenAdmin').addEventListener('click', function() {
+            if (state.gameEnded || state.adminUnlocked) return;
+            if (state.tokens < 500) return;
+            state.tokens -= 500;
+            state.adminUnlocked = true;
+            saveProgress();
+            updateUI();
+        });
+
+        // ============================================================
+        //  МАГАЗИН АЛМАЗОВ
+        // ============================================================
+        diamondLucky.addEventListener('click', function() {
+            if (state.gameEnded || state.luckyRoulette) return;
+            if (state.diamonds < 10) return;
+            state.diamonds -= 10;
+            state.luckyRoulette = true;
+            saveProgress();
+            updateUI();
+            alert('🍀 Удача на рулетку 2x активирована!');
+        });
+
+        diamondTokens100.addEventListener('click', function() {
+            if (state.gameEnded) return;
+            if (state.diamonds < 15) return;
+            state.diamonds -= 15;
+            state.tokens += 100;
+            saveProgress();
+            updateUI();
+        });
+
+        diamondTokens350.addEventListener('click', function() {
+            if (state.gameEnded) return;
+            if (state.diamonds < 30) return;
+            state.diamonds -= 30;
+            state.tokens += 350;
+            saveProgress();
+            updateUI();
+        });
+
+        diamondWinGame.addEventListener('click', function() {
+            if (state.gameEnded) return;
+            if (state.diamonds < 100) return;
+            if (state.prestigeLevel >= state.thresholds.length) return;
+            state.diamonds -= 100;
+            state.prestigeLevel = state.thresholds.length;
+            state.gameEnded = true;
+            saveProgress();
+            updateUI();
+            alert('🎉 Игра пройдена за алмазы!');
+        });
+
+        // ============================================================
+        //  МУЛЬТИПЛИКАТОРЫ (панель создателя)
+        // ============================================================
+        function applyMultiplier(factor) {
+            if (!state.creatorUnlocked || state.gameEnded) return;
+            state.perClick = Math.floor(state.perClick * factor);
+            saveProgress();
+            updateUI();
+            alert(`⚡ Сила клика увеличена в ${factor}x!`);
+        }
+        multiplier2x.addEventListener('click', () => applyMultiplier(2));
+        multiplier5x.addEventListener('click', () => applyMultiplier(5));
+        multiplier10x.addEventListener('click', () => applyMultiplier(10));
+        multiplier50x.addEventListener('click', () => applyMultiplier(50));
+
+        // ============================================================
+        //  АДМИН-ПАНЕЛЬ
+        // ============================================================
+        adminToggle.addEventListener('click', function() {
+            state.adminOpen = !state.adminOpen;
+            if (state.adminOpen) {
+                adminContent.classList.remove('hidden');
+                this.textContent = '📂 Закрыть админ-панель';
+            } else {
+                adminContent.classList.add('hidden');
+                this.textContent = '📂 Открыть админ-панель';
+            }
+        });
+
+        adminTokensBtn.addEventListener('click', function() {
+            if (!state.adminUnlocked || state.gameEnded) return;
+            state.tokens += 50;
+            saveProgress();
+            updateUI();
+        });
+
+        adminTapsBtn.addEventListener('click', function() {
+            if (!state.adminUnlocked || state.gameEnded) return;
+            state.autoClicks += 500;
+            updateAutoClick();
+            saveProgress();
+            updateUI();
+        });
+
+        // ============================================================
+        //  ПАНЕЛЬ СОЗДАТЕЛЯ (пароль 5941, приветствие)
+        // ============================================================
+        creatorToggle.addEventListener('click', () => creatorPanel.classList.toggle('hidden'));
+        creatorClose.addEventListener('click', () => creatorPanel.classList.add('hidden'));
+
+        creatorUnlock.addEventListener('click', function() {
+            const code = creatorCode.value.trim();
+            if (code === '5941') {
+                state.creatorUnlocked = true;
+                creatorCode.value = '';
+                creatorCode.placeholder = '✅ Доступ получен!';
+                creatorUnlock.textContent = '✅ Разблокировано';
+                creatorUnlock.disabled = true;
+                saveProgress();
+                updateUI();
+                if (navigator.vibrate) navigator.vibrate(2000);
+                alert('🔓 добро пожаловать, создатель!');
+            } else {
+                alert('❌ Неверный код');
+            }
+        });
+
+        creatorInfiniteTokens.addEventListener('click', function() {
+            if (!state.creatorUnlocked || state.gameEnded) return;
+            state.tokens += 9999999;
+            saveProgress();
+            updateUI();
+        });
+
+        creatorInfiniteTaps.addEventListener('click', function() {
+            if (!state.creatorUnlocked || state.gameEnded) return;
+            state.autoClicks += 9999999;
+            updateAutoClick();
+            saveProgress();
+            updateUI();
+        });
+
+        creatorWinGame.addEventListener('click', function() {
+            if (!state.creatorUnlocked || state.gameEnded) return;
+            if (confirm('🏆 Пройти игру?')) {
+                state.prestigeLevel = state.thresholds.length;
+                state.gameEnded = true;
+                saveProgress();
+                updateUI();
+                alert('🎉 Игра пройдена!');
+            }
+        });
+
+        creatorDiamonds100.addEventListener('click', function() {
+            if (!state.creatorUnlocked || state.gameEnded) return;
+            state.diamonds += 100;
+            saveProgress();
+            updateUI();
+        });
+
+        creatorDiamonds500.addEventListener('click', function() {
+            if (!state.creatorUnlocked || state.gameEnded) return;
+            state.diamonds += 500;
+            saveProgress();
+            updateUI();
+        });
+
+        // ============================================================
+        //  МАГАЗИН (открыть/закрыть)
+        // ============================================================
+        shopToggleBtn.addEventListener('click', function() {
+            state.shopOpen = !state.shopOpen;
+            if (state.shopOpen) {
+                shopContainer.classList.add('open');
+                this.textContent = '🎭 ЗАКРЫТЬ МАГАЗИН';
+                this.style.background = 'linear-gradient(135deg, #ff6b6b, #cc0000)';
+            } else {
+                shopContainer.classList.remove('open');
+                this.textContent = '🎭 МАГАЗИН';
+                this.style.background = 'linear-gradient(135deg, #6c4aff, #4a2a8a)';
+            }
+        });
+
+        // ============================================================
+        //  СБРОС
+            // ============================================================
+        resetBtn.addEventListener('click', function() {
+            if (!confirm('Сбросить ВСЁ? (токены и алмазы останутся)')) return;
+            state.coins = 0;
+            state.perClick = 1;
+            state.autoClicks = 0;
+            state.prestigeLevel = 0;
+            state.totalClicks = 0;
+            state.clicksThisLife = 0;
+            state.gameEnded = false;
+            state.doubleTap = false;
+            state.goldenHamster = false;
+            state.adminUnlocked = false;
+            state.adminOpen = false;
+            state.creatorUnlocked = false;
+            state.shopOpen = false;
+            state.achievements = [];
+            state.maxCPS = 0;
+            state.totalCoinsEarned = 0;
+            state.startTime = Date.now();
+            state.luckyRoulette = false;
+            state.boostActive = false;
+            state.boostMultiplier = 1;
+            state.boostEndTime = 0;
+            state.boostDisplay = '';
+            state.shopClickCost = 25;
+            state.shopAutoCost = 50;
+            if (state.autoInterval) { clearInterval(state.autoInterval);
+                state.autoInterval = null; }
+            adminContent.classList.add('hidden');
+            adminToggle.textContent = '📂 Открыть админ-панель';
+            creatorPanel.classList.add('hidden');
+            creatorCode.value = '';
+            creatorCode.placeholder = 'Введите код';
+            creatorUnlock.textContent = '🔓 Разблокировать';
+            creatorUnlock.disabled = false;
+            shopContainer.classList.remove('open');
+            shopToggleBtn.textContent = '🎭 МАГАЗИН';
+            shopToggleBtn.style.background = 'linear-gradient(135deg, #6c4aff, #4a2a8a)';
+            saveProgress();
+            updateUI();
+        });
+
+        // ============================================================
+        //  ПРИНУДИТЕЛЬНОЕ СОХРАНЕНИЕ ПРИ ЗАКРЫТИИ СТРАНИЦЫ
+        // ============================================================
+        window.addEventListener('beforeunload', function() {
+            saveProgress();
+        });
+
+        // ============================================================
+        //  СТАРТ (вызывается после авторизации)
+        // ============================================================
+        function startGame() {
+            startTokens();
+            updateAutoClick();
+            updateUI();
+            console.log('🐹 HOMYAKv2 загружен!');
+            console.log('🔑 Код для панели создателя: 5941');
+        }
+
+        // Если авторизация уже прошла — запускаем
+        if (getCurrentUser()) {
+            startGame();
+        }
+    </script>
+</body>
+</html>
